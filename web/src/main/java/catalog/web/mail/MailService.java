@@ -6,6 +6,7 @@ import freemarker.template.Template;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,16 @@ public class MailService {
 
     private final JavaMailSender mailSender;
     private final Configuration freemarkerConfig;
+
+    @Value("${app.mail.base-url}")
+    private String baseUrl;
+
+    @Value("${app.mail.recipient}")
+    private String recipient;
+
+    @Value("${app.mail.sender}")
+    private String sender;
+
 
     public MailService(JavaMailSender mailSender, Configuration freemarkerConfig) {
         this.mailSender = mailSender;
@@ -49,7 +60,8 @@ public class MailService {
 
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setTo("test@example.com");
+            helper.setTo(recipient);
+            helper.setFrom(sender);
             helper.setSubject("Нова книга: " + book.getTitle());
             helper.setText(html, true);
 
@@ -66,7 +78,7 @@ public class MailService {
             Map<String, Object> model = new HashMap<>();
             model.put("username", username);
             model.put("code", code);
-            model.put("confirmUrl", "http://localhost:8080/confirm?code=" + code);
+            model.put("confirmUrl", baseUrl + "/confirm?code=" + code);
 
             Template template = freemarkerConfig.getTemplate("confirm_email.ftl");
             StringWriter writer = new StringWriter();

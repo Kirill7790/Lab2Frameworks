@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: book-catalog-db
+    environment:
+      POSTGRES_DB: book_db
+      POSTGRES_USER: lab_user
+      POSTGRES_PASSWORD: lab_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - catalog_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab_user -d book_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    container_name: book-catalog-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/book_db
+      SPRING_DATASOURCE_USERNAME: lab_user
+      SPRING_DATASOURCE_PASSWORD: lab_pass
+      SPRING_MAIL_HOST: sandbox.smtp.mailtrap.io
+      SPRING_MAIL_PORT: 2525
+      SPRING_MAIL_USERNAME: b3e7782cd9fcaa
+      SPRING_MAIL_PASSWORD: 8cf33773db432f
+      APP_BASE_URL: http://localhost:8080
+
+volumes:
+  catalog_pgdata:

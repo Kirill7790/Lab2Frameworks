@@ -40,11 +40,9 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**", "/h2-console/**"))
-                .headers(h -> h.frameOptions(f -> f.sameOrigin()))   // для /h2-console
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**", "/favicon.ico").permitAll()
                         .requestMatchers("/login", "/register", "/confirm", "/403.html", "/404", "/error").permitAll()
-                        .requestMatchers("/h2-console/**").permitAll()
 
                         .requestMatchers("/api/**").authenticated()
 

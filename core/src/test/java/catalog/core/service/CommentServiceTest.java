@@ -1,6 +1,7 @@
 package catalog.core.service;
 
 import catalog.core.domain.Comment;
+import catalog.core.domain.Book;
 import catalog.core.exception.CommentTooOldException;
 import catalog.core.exception.InvalidCommentDeleteException;
 import catalog.core.port.BookPersistencePort;
@@ -65,21 +66,19 @@ class CommentServiceTest {
     }
 
     @Test
-    void validData_callsDelete() {
+    void validData_callsRepoDelete() {
         long bookId = 1L;
         long commentId = 2L;
         Instant now = Instant.now();
 
-        Mockito.when(bookPort.findById(bookId))
-                .thenReturn(Optional.of(new catalog.core.domain.Book(bookId, "t", "a", 2024)));
+        when(bookPort.findById(bookId))
+                .thenReturn(Optional.of(new Book(bookId, "t", "a", 2024)));
 
-        LocalDateTime created = LocalDateTime.ofInstant(now, ZoneOffset.UTC);
-        Mockito.when(commentPort.findById(commentId))
-                .thenReturn(Optional.of(new Comment(commentId, "text", created,
-                        bookId, 1L, "user")));
+        when(commentPort.existsByIdAndBookId(commentId, bookId))
+                .thenReturn(true);
 
         service.delete(bookId, commentId, now);
 
-        Mockito.verify(commentPort).delete(bookId, commentId);
+        verify(commentPort).delete(bookId, commentId);
     }
 }

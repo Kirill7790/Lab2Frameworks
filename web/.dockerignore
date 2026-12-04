@@ -1,0 +1,9 @@
+target/
+!target/web-*.jar
+src/
+!src/main/
+*.iml
+.idea/
+.git/
+.gitignore
+*.log
